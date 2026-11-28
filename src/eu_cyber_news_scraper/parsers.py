@@ -284,6 +284,31 @@ def _parse_sitecore_public(payload: str, source: Source) -> list[Article]:
     return articles
 
 
+# Preserve the exact historical source contracts and evidence records. Soup Sieve
+# 4 rejects complex relative selectors inside :has(); evaluate these three
+# known predicates in two strict, ordinary selector steps instead. Do not
+# disable strict parsing or broaden a card's publisher/date/link requirements.
+_COMPLEX_CARD_SELECTORS: dict[str, tuple[str, str]] = {
+    'article.item:has(.newsberg-article-introtext > p:first-child:-soup-contains("Министерството на младежта и спорта"))': (
+        "article.item",
+        '.newsberg-article-introtext > p:first-child:-soup-contains("Министерството на младежта и спорта")',
+    ),
+    'li:has(h2.titulo a[href*="/GabinetePrensa/NotasPrensa/"])': (
+        "li",
+        'h2.titulo a[href*="/GabinetePrensa/NotasPrensa/"]',
+    ),
+    "li:has(.event .date)": ("li", ".event .date"),
+}
+
+
+def _select_listing_cards(soup: BeautifulSoup, selector: str) -> list[Tag]:
+    predicate = _COMPLEX_CARD_SELECTORS.get(selector)
+    if predicate is None:
+        return list(soup.select(selector))
+    outer, inner = predicate
+    return [card for card in soup.select(outer) if card.select_one(inner) is not None]
+
+
 def parse_listing(html: str, source: Source, base_url: str) -> list[Article]:
     adapter = PARSER_ADAPTERS.listing(source.parser_adapter)
     if adapter is not None:
@@ -292,7 +317,7 @@ def parse_listing(html: str, source: Source, base_url: str) -> list[Article]:
     base_node = soup.select_one("base[href]")
     document_base = urljoin(base_url, _attribute(base_node, "href")) if base_node else base_url
     if source.card_selectors:
-        candidates = [node for selector in source.card_selectors for node in soup.select(selector)]
+        candidates = [node for selector in source.card_selectors for node in _select_listing_cards(soup, selector)]
     else:
         # Prefer semantic content containers. Falling back to anchors inside
         # main avoids treating site-wide headers and footers as news.

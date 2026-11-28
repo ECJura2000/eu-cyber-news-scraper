@@ -7,10 +7,11 @@ name = "eu-cyber-news-scraper"
 version = "1.8.3"
 description = "Official European cybersecurity and technology news scraper"
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.11.5"
 license = "MIT"
 dependencies = [
   "beautifulsoup4>=4.13,<5",
+  "soupsieve>=4.0.0,<5",
   "dateparser>=1.2.2,<2",
   "googletrans>=4.0.2,<5",
   "translate>=3.6.1,<4",

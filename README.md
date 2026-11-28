@@ -94,7 +94,7 @@ python -m eu_cyber_news_scraper --country GR --country HR --days 30 --no-transla
 
 ## 快速開始
 
-需要 Python 3.11 以上。macOS 與 Windows 均可從終端機執行；以下分別列出建立環境及啟動程式的指令。
+需要 Python 3.11.5 以上（建議使用最新修補版本）。macOS 與 Windows 均可從終端機執行；以下分別列出建立環境及啟動程式的指令。
 
 macOS（終端機）：
 
