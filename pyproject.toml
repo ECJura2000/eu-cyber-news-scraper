@@ -11,6 +11,7 @@ requires-python = ">=3.11"
 license = "MIT"
 dependencies = [
   "beautifulsoup4>=4.13,<5",
+  "soupsieve>=4.0.0,<5",
   "dateparser>=1.2.2,<2",
   "googletrans>=4.0.2,<5",
   "translate>=3.6.1,<4",
