@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -22,6 +23,18 @@ jobs:
         python-version: ["3.11", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Classify changed files
+        id: scope
+        shell: bash
+        env:
+          CI_BASE: ${{ github.event.pull_request.base.sha }}
+          CI_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+          CI_BEFORE: ${{ github.event.before }}
+        run: |
+          bash .github/ci-scope.sh --self-test
+          bash .github/ci-scope.sh
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7
         with:
           python-version: ${{ matrix.python-version }}
@@ -32,7 +45,9 @@ jobs:
       - name: Sync locked environment
         run: uv sync --frozen --all-extras
       - run: uv run ruff check .
+        if: steps.scope.outputs.mode == 'full'
       - run: uv run mypy src/eu_cyber_news_scraper
+        if: steps.scope.outputs.mode == 'full'
       - name: Check canonical institution data
         run: |
           uv run python scripts/generate_organisation_registry.py --check
@@ -41,10 +56,11 @@ jobs:
           uv run python scripts/render_ministry_inventory.py --check
           uv run python scripts/render_ministry_recheck.py --check
       - run: uv run pytest --cov=eu_cyber_news_scraper --cov-report=term-missing --cov-fail-under=92
+        if: steps.scope.outputs.mode == 'full'
       - run: uv pip install --upgrade pip
       - run: uv run pip-audit
       - name: Build and install distributions
-        if: matrix.python-version == '3.13'
+        if: steps.scope.outputs.mode == 'full' && matrix.python-version == '3.13'
         run: |
           uv run python -m build
           python -m venv /tmp/wheel-test
