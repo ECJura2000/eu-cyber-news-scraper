@@ -2905,6 +2905,7 @@
 [[sources]]
 "id" = "eu_cert_threat"
 "allow_domains" = ["cert.europa.eu"]
+"card_selectors" = ["li.publications--list--item"]
 "country" = "EU"
 "date_evidence_url" = "https://cert.europa.eu/publications/threat-intelligence/"
 "date_exception_reason" = "Threat reports do not expose a consistent machine-readable publication date on every listing card."
@@ -2913,16 +2914,20 @@
 "date_policy" = "best_effort"
 "date_review_due" = "2027-01-31"
 "date_reviewed_on" = "2026-07-18"
+"date_selectors" = [".publications--list--item--link--date"]
 "detail_pages" = 10
 "exclude_patterns" = ["/markdown$", "/json$", "/pdf$"]
 "homepage" = "https://cert.europa.eu/"
 "include_patterns" = ["/publications/threat-intelligence/.+"]
 "institution_type" = "歐盟資安應變機關／官方研究"
 "language" = "en"
+"link_selectors" = ["a.publications--list--item--link"]
 "listing_url" = "https://cert.europa.eu/publications/threat-intelligence/"
 "name" = "CERT-EU Threat Intelligence"
 "name_zh" = "歐盟機構電腦緊急應變小組（威脅情資）"
+"summary_selectors" = ["p"]
 "timezone" = "Europe/Brussels"
+"title_selectors" = ["h3"]
 
 [[sources]]
 "id" = "eu_chips_ju"
