@@ -371,6 +371,11 @@ def parse_listing(html: str, source: Source, base_url: str) -> list[Article]:
         elif len(link_text) < 8:
             title_node = context.select_one("h1, h2, h3, h4")
         title = plain_text(title_node.get_text(" ") if title_node else link.get_text(" "))
+        if source.parser_adapter == "dpma_press_release" and context.name == "h3":
+            # The date is the link text. The headline follows in a separate list.
+            sibling = context.find_next_sibling()
+            if sibling and sibling.name == "ul" and (headline := sibling.find("li")):
+                title = plain_text(headline.get_text(" ")) or title
         if len(title) < 8 or _looks_like_navigation_title(title):
             continue
         time_node = context.select_one("time")

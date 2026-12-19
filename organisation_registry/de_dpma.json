@@ -17,13 +17,15 @@
       "institution_type": "聯邦智慧財產權機關",
       "language": "de",
       "homepage": "https://www.dpma.de/",
-      "listing_url": "https://www.dpma.de/service/presse/pressemitteilungen/archiv/index.html", "timezone": "Europe/Berlin", "date_order": "DMY", "date_formats": ["%Y-%m-%d", "%d.%m.%Y", "%d/%m/%Y", "%d-%m-%Y"],
+      "card_selectors": ["main .ce-bodytext h3"],
+      "date_selectors": ["a[href]"],
+      "listing_url": "https://www.dpma.de/newsroom/presse/pressemitteilungen", "timezone": "Europe/Berlin", "date_order": "DMY", "date_formats": ["%Y-%m-%d", "%d.%m.%Y", "%d/%m/%Y", "%d-%m-%Y"],
       "allow_domains": [
         "dpma.de",
         "www.dpma.de"
       ],
       "include_patterns": [
-        "^/service/presse/pressemitteilungen/\\d{8}/index\\.html$"
+        "^/service/presse/pressemitteilungen/\\d{8}/index\\.html$", "^/newsroom/presse/pressemitteilungen/\\d{8}/?$"
       ],
       "exclude_patterns": [
         "^/service/presse/pressemitteilungen/(?:archiv/)?index\\.html$"
@@ -38,7 +40,7 @@
       "著作權"
     ],
     "include_patterns": [
-      "^/service/presse/pressemitteilungen/\\d{8}/index\\.html$"
+      "^/service/presse/pressemitteilungen/\\d{8}/index\\.html$", "^/newsroom/presse/pressemitteilungen/\\d{8}/?$"
     ],
     "exclude_patterns": [
       "^/service/presse/pressemitteilungen/(?:archiv/)?index\\.html$"

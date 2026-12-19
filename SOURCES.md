@@ -53,7 +53,7 @@
 | `de_cispa` | CISPA Helmholtz Center | 國家大型資訊安全研究機構 | [News](https://cispa.de/en/news-and-events/all-news) |
 | `de_bfdi` | BfDI | 資料保護、跨境資料與 AI 個資治理 | [Pressemitteilungen](https://www.bfdi.bund.de/DE/BfDI/Presse/Pressemitteilungen/pressemitteilungen_node.html) |
 | `de_bundeskartellamt` | Bundeskartellamt | 數位市場與平台競爭監理 | [Presse](https://www.bundeskartellamt.de/DE/Home/home_node.html) |
-| `de_dpma` | DPMA | 智慧財產權、AI 與著作權政策資訊 | [Pressemitteilungen](https://www.dpma.de/service/presse/pressemitteilungen/archiv/index.html) |
+| `de_dpma` | DPMA | 智慧財產權、AI 與著作權政策資訊 | [Pressemitteilungen](https://www.dpma.de/newsroom/presse/pressemitteilungen) |
 | `de_bbk` | BBK | 關鍵基礎設施實體韌性、民防與混合威脅 | [Meldungen](https://www.bbk.bund.de/DE/Infothek/Unsere-Meldungen/unsere-meldungen_node.html) |
 | `de_athene` | ATHENE | 國家應用資安聯合研究中心 | [News](https://www.athene-center.de/aktuelles/news) |
 | `de_interface` | Interface | 非營利科技政策智庫；AI、平台、資料、資安與晶片 | [Publications](https://www.interface-eu.org/publications) |
