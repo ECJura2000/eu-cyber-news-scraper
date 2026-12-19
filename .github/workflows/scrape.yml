@@ -3,6 +3,10 @@ name: Weekly official cyber news
 on:
   workflow_dispatch:
     inputs:
+      hosted:
+        description: Use GitHub-hosted Ubuntu for a manual network comparison
+        type: boolean
+        default: false
       days:
         description: Days to look back; leave blank when using since/until
         default: ""
@@ -14,7 +18,7 @@ on:
         description: Inclusive end date, Gregorian or ROC calendar
         required: false
       source:
-        description: Optional source ID for a manual-only single-source validation; never writes durable state
+        description: Optional comma-separated source IDs for manual validation
         required: false
   schedule:
     - cron: "0 0 * * 1"
@@ -25,7 +29,7 @@ concurrency:
 
 jobs:
   scrape:
-    runs-on: ${{ fromJSON(vars.EU_NEWS_RUNNER || '"ubuntu-latest"') }}
+    runs-on: ${{ fromJSON(inputs.hosted && '"ubuntu-latest"' || vars.EU_NEWS_RUNNER || '"ubuntu-latest"') }}
     timeout-minutes: 35
     permissions:
       contents: write
@@ -104,7 +108,13 @@ jobs:
           else
             if [[ -n "$DAYS" ]]; then args+=(--days "$DAYS"); fi
           fi
-          if [[ -n "$SOURCE" ]]; then args+=(--source "$SOURCE"); fi
+          if [[ -n "$SOURCE" ]]; then
+            IFS=, read -ra selected <<< "$SOURCE"
+            for id in "${selected[@]}"; do
+              [[ "$id" =~ ^[a-z0-9_]+$ ]] || exit 2
+              args+=(--source "$id")
+            done
+          fi
           uv run python -m eu_cyber_news_scraper "${args[@]}"
       - name: Persist durable state
         if: always() && github.event_name == 'schedule'
