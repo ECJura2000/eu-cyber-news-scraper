@@ -108,12 +108,14 @@ jobs:
           else
             if [[ -n "$DAYS" ]]; then args+=(--days "$DAYS"); fi
           fi
-          if [[ -n "$SOURCE" ]]; then
+          if [[ "$SOURCE" == *,* ]]; then
             IFS=, read -ra selected <<< "$SOURCE"
             for id in "${selected[@]}"; do
               [[ "$id" =~ ^[a-z0-9_]+$ ]] || exit 2
               args+=(--source "$id")
             done
+          else
+            if [[ -n "$SOURCE" ]]; then args+=(--source "$SOURCE"); fi
           fi
           uv run python -m eu_cyber_news_scraper "${args[@]}"
       - name: Persist durable state

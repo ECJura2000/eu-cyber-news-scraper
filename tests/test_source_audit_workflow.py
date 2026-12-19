@@ -168,6 +168,7 @@ def test_weekly_source_scope_and_existing_pause_metadata_are_preserved():
     ("schedule", "", 0),
     ("schedule", "", 2),
     ("workflow_dispatch", "fr_cea_list", 1),
+    ("workflow_dispatch", "fr_cea_list,eu_cert_advisories,eu_cert_threat", 0),
     ("workflow_dispatch", '$(touch injected); " --health-write always', 0),
 ])
 def test_production_shell_keeps_quality_gates_and_propagates_cli_exit(tmp_path, event, source, exit_code):
@@ -193,7 +194,7 @@ def test_production_shell_keeps_quality_gates_and_propagates_cli_exit(tmp_path, 
     for flag, value in expected.items():
         assert args[args.index(flag) + 1] == value
     if source:
-        assert args[args.index("--source") + 1] == source
+        assert [args[i + 1] for i, arg in enumerate(args) if arg == "--source"] == source.split(",")
     else:
         assert "--source" not in args
     assert "--allow-unhealthy" not in args
