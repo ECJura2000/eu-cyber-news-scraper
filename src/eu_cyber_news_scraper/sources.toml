@@ -2888,19 +2888,24 @@
 [[sources]]
 "id" = "eu_cert_advisories"
 "allow_domains" = ["cert.europa.eu"]
+"card_selectors" = ["li.publications--list--item"]
 "country" = "EU"
 "date_formats" = ["%Y-%m-%d", "%d.%m.%Y", "%d/%m/%Y", "%d-%m-%Y"]
 "date_order" = "DMY"
+"date_selectors" = [".publications--list--item--link--date"]
 "detail_pages" = 8
 "exclude_patterns" = ["/markdown$", "/json$", "/pdf$"]
 "homepage" = "https://cert.europa.eu/"
 "include_patterns" = ["/publications/security-advisories/.+"]
 "institution_type" = "歐盟資安應變機關"
 "language" = "en"
+"link_selectors" = ["a.publications--list--item--link"]
 "listing_url" = "https://cert.europa.eu/publications/security-advisories/"
 "name" = "CERT-EU Security Advisories"
 "name_zh" = "歐盟機構電腦緊急應變小組（安全公告）"
+"summary_selectors" = ["p"]
 "timezone" = "Europe/Brussels"
+"title_selectors" = ["h3"]
 
 [[sources]]
 "id" = "eu_cert_threat"
