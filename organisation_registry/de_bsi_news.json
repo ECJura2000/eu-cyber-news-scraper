@@ -29,6 +29,7 @@
         "alle-meldungen-news_node\\.html$"
       ],
       "critical": true,
+      "minimum_budget_seconds": 120,
       "detail_pages": 16,
       "card_selectors": [
         "table.textualData tbody tr"

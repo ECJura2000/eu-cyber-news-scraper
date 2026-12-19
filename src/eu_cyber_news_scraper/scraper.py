@@ -4,11 +4,13 @@ import asyncio
 import re
 import time
 from collections.abc import Callable
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from typing import TypedDict
 from urllib.parse import urlsplit
 
 import httpx
+from bs4 import BeautifulSoup
 
 from .authority import annotate_authority
 from .dedupe import dedupe_articles
@@ -99,6 +101,41 @@ async def scrape_source(
                 error_code="SOURCE_BUDGET_EXCEEDED",
             ),
         )
+
+
+def _cea_press_source(source: Source) -> Source:
+    return replace(
+        source, language="fr", homepage="https://www.cea.fr/", feed_urls=(),
+        listing_url="https://www.cea.fr/presse/Pages/actualites-communiques/toutes-les-actualites-et-communiques.aspx",
+        allow_domains=("www.cea.fr",), tls_intermediate_bundle="",
+        include_patterns=(r"^/presse/Pages/actualites-communiques/.+\.aspx$",),
+        exclude_patterns=(r"/toutes-les-actualites-et-communiques\.aspx$",),
+        card_selectors=("div.intro",), link_selectors=("strong.title a[href]",),
+        date_selectors=("small.date",), summary_selectors=("p:not(.meta)",),
+    )
+
+
+_CEA_LIST = re.compile(r"\bCEA[\s‐‑–-]+List\b", re.I)
+
+
+async def _cea_press_articles(
+    html: str, source: Source, url: str, client: HttpClient, stats: HttpStats,
+    errors: list[str], fetch_details: bool,
+) -> list[Article]:
+    matches = []
+    for item in parse_listing(html, source, url):
+        if _CEA_LIST.search(f"{item.title} {item.summary}"):
+            matches.append(item)
+        elif fetch_details and ("/ntic/" in item.url or "cyber" in item.title.casefold()):
+            try:
+                response = await _get_source_response(client, item.url, source, stats)
+                _validate_source_response(response, source, item.url)
+                body = BeautifulSoup(response.text, "html.parser").select("#content .ms-rtestate-field")
+                if any(_CEA_LIST.search(block.get_text(" ", strip=True)) for block in body):
+                    matches.append(item)
+            except Exception as exc:
+                errors.append(f"{item.url}: {type(exc).__name__}: {exc}")
+    return matches
 
 
 async def _scrape_source_impl(
@@ -214,6 +251,29 @@ async def _scrape_source_impl(
         if articles:
             fetched_via = "fallback-feed"
 
+    if source.id == "fr_cea_list" and not articles:
+        # The parent agency publishes a subset of institute announcements.
+        source = _cea_press_source(source)
+        for page in range(1, 5):
+            url = source.listing_url
+            if page > 1:
+                url += f"?g_1dba987f_b86d_4408_8d26_7d38f0b46779={page}"
+            try:
+                response = await _get_source_response(client, url, source, stats)
+                _validate_source_response(response, source, url)
+                transport_succeeded = True
+                pages_fetched += 1
+                articles.extend(await _cea_press_articles(
+                    response.text, source, url, client, stats, errors, fetch_details,
+                ))
+                if articles:
+                    fetched_via = "cea-press"
+                    if any(item.published_at and item.published_at < since for item in articles):
+                        break
+            except Exception as exc:
+                errors.append(f"{url}: {type(exc).__name__}: {exc}")
+                break
+
     articles = dedupe_articles(articles)
     unique_title_ratio = (
         len({item.title.casefold().strip() for item in articles}) / len(articles) if articles else 1.0
@@ -257,6 +317,8 @@ async def _scrape_source_impl(
         warning = "官方公開查詢尚有下一頁，已達設定頁數上限；此期間搜尋可能不完整。"
         if source.parser_adapter in {"belspo_central_press", "bmlv_publication"}:
             warning = "官方新聞內頁僅進行有界樣本抓取；此期間搜尋可能不完整。"
+    if fetched_via == "cea-press":
+        warning = "僅涵蓋 CEA 官方新聞前四頁明確提及 CEA-List 的報導，研究所新聞可能不完整。"
     if not articles and not errors:
         warning = "來源可連線，但未解析出新聞；請檢查版型或發布頻率。"
     if invalid_date_count:

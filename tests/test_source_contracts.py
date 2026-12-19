@@ -156,3 +156,17 @@ def test_inria_official_rss_contract(fixture_dir):
     assert articles[0].title.startswith('"Notre IA"')
     assert articles[0].published_date_local == "2026-07-21"
     assert articles[0].date_confidence == "high"
+
+
+def test_dpma_newsroom_date_link_and_adjacent_headline():
+    source = next(item for item in load_sources() if item.id == "de_dpma")
+    html = """
+    <main><div class="ce-bodytext">
+    <h3><a href="/newsroom/presse/pressemitteilungen/archiv">Archiv</a></h3>
+    <h3><a href="/newsroom/presse/pressemitteilungen/09122026">09.12.2026</a></h3>
+    <ul><li>Neue Studie zum Patentrecht</li></ul>
+    </div></main>
+    """
+    item, = parse_listing(html, source, source.listing_url)
+    assert item.title == "Neue Studie zum Patentrecht"
+    assert item.published_at.date().isoformat() == "2026-12-08"  # Midnight in Berlin, stored in UTC.

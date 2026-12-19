@@ -18,6 +18,11 @@
       "language": "en",
       "homepage": "https://cert.europa.eu/",
       "listing_url": "https://cert.europa.eu/publications/security-advisories/", "timezone": "Europe/Brussels", "date_order": "DMY", "date_formats": ["%Y-%m-%d", "%d.%m.%Y", "%d/%m/%Y", "%d-%m-%Y"],
+      "card_selectors": ["li.publications--list--item"],
+      "link_selectors": ["a.publications--list--item--link"],
+      "title_selectors": ["h3"],
+      "date_selectors": [".publications--list--item--link--date"],
+      "summary_selectors": ["p"],
       "allow_domains": [
         "cert.europa.eu"
       ],

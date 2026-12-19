@@ -1653,6 +1653,7 @@
 "language" = "de"
 "link_selectors" = ["a[href]"]
 "listing_url" = "https://www.bsi.bund.de/DE/Service-Navi/Presse/Alle-Meldungen-News/alle-meldungen-news_node.html"
+"minimum_budget_seconds" = 120
 "name" = "Bundesamt für Sicherheit in der Informationstechnik"
 "name_zh" = "德國聯邦資訊安全局（所有消息）"
 "timezone" = "Europe/Berlin"
@@ -1704,16 +1705,18 @@
 [[sources]]
 "id" = "de_dpma"
 "allow_domains" = ["dpma.de", "www.dpma.de"]
+"card_selectors" = ["main .ce-bodytext h3"]
 "country" = "DE"
 "date_formats" = ["%Y-%m-%d", "%d.%m.%Y", "%d/%m/%Y", "%d-%m-%Y"]
 "date_order" = "DMY"
+"date_selectors" = ["a[href]"]
 "detail_pages" = 12
 "exclude_patterns" = ["^/service/presse/pressemitteilungen/(?:archiv/)?index\\.html$"]
 "homepage" = "https://www.dpma.de/"
-"include_patterns" = ["^/service/presse/pressemitteilungen/\\d{8}/index\\.html$"]
+"include_patterns" = ["^/service/presse/pressemitteilungen/\\d{8}/index\\.html$", "^/newsroom/presse/pressemitteilungen/\\d{8}/?$"]
 "institution_type" = "聯邦智慧財產權機關"
 "language" = "de"
-"listing_url" = "https://www.dpma.de/service/presse/pressemitteilungen/archiv/index.html"
+"listing_url" = "https://www.dpma.de/newsroom/presse/pressemitteilungen"
 "name" = "Deutsches Patent- und Markenamt"
 "name_zh" = "德國專利商標局"
 "parser_adapter" = "dpma_press_release"
@@ -2885,23 +2888,29 @@
 [[sources]]
 "id" = "eu_cert_advisories"
 "allow_domains" = ["cert.europa.eu"]
+"card_selectors" = ["li.publications--list--item"]
 "country" = "EU"
 "date_formats" = ["%Y-%m-%d", "%d.%m.%Y", "%d/%m/%Y", "%d-%m-%Y"]
 "date_order" = "DMY"
+"date_selectors" = [".publications--list--item--link--date"]
 "detail_pages" = 8
 "exclude_patterns" = ["/markdown$", "/json$", "/pdf$"]
 "homepage" = "https://cert.europa.eu/"
 "include_patterns" = ["/publications/security-advisories/.+"]
 "institution_type" = "歐盟資安應變機關"
 "language" = "en"
+"link_selectors" = ["a.publications--list--item--link"]
 "listing_url" = "https://cert.europa.eu/publications/security-advisories/"
 "name" = "CERT-EU Security Advisories"
 "name_zh" = "歐盟機構電腦緊急應變小組（安全公告）"
+"summary_selectors" = ["p"]
 "timezone" = "Europe/Brussels"
+"title_selectors" = ["h3"]
 
 [[sources]]
 "id" = "eu_cert_threat"
 "allow_domains" = ["cert.europa.eu"]
+"card_selectors" = ["li.publications--list--item"]
 "country" = "EU"
 "date_evidence_url" = "https://cert.europa.eu/publications/threat-intelligence/"
 "date_exception_reason" = "Threat reports do not expose a consistent machine-readable publication date on every listing card."
@@ -2910,16 +2919,20 @@
 "date_policy" = "best_effort"
 "date_review_due" = "2027-01-31"
 "date_reviewed_on" = "2026-07-18"
+"date_selectors" = [".publications--list--item--link--date"]
 "detail_pages" = 10
 "exclude_patterns" = ["/markdown$", "/json$", "/pdf$"]
 "homepage" = "https://cert.europa.eu/"
 "include_patterns" = ["/publications/threat-intelligence/.+"]
 "institution_type" = "歐盟資安應變機關／官方研究"
 "language" = "en"
+"link_selectors" = ["a.publications--list--item--link"]
 "listing_url" = "https://cert.europa.eu/publications/threat-intelligence/"
 "name" = "CERT-EU Threat Intelligence"
 "name_zh" = "歐盟機構電腦緊急應變小組（威脅情資）"
+"summary_selectors" = ["p"]
 "timezone" = "Europe/Brussels"
+"title_selectors" = ["h3"]
 
 [[sources]]
 "id" = "eu_chips_ju"
